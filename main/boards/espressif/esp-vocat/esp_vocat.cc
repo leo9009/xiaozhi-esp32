@@ -29,6 +29,7 @@
 #include "touch.h"
 #include "base_control.h"
 #include "audio_analysis.h"
+#include "alarm_core.h"
 
 #if ESP_VOCAT_ENABLE_CAP_TOUCH_SENSOR
 extern "C" {
@@ -510,6 +511,7 @@ private:
     // esp_vocat rotating-base control and audio analysis (DOA / beat detection).
     BaseControl* base_control_ = nullptr;
     AudioAnalysis* audio_analysis_ = nullptr;
+    AlarmCore* alarm_core_ = nullptr;
 
     static void emotion_reset_timer_callback(void* arg) {
         auto* self = static_cast<EspVocat*>(arg);
@@ -1203,10 +1205,15 @@ public:
         audio_analysis_ = new AudioAnalysis();
         audio_analysis_->Initialize();
         audio_analysis_->Attach(Application::GetInstance().GetAudioService());
+
+        // AlarmCore：番茄钟/睡眠/木鱼计时内核（目标2 路线3，无 LVGL）。
+        // 到点提示走 emote 表情栈，惰性创建 esp_timer，构造本身无副作用。
+        alarm_core_ = new AlarmCore();
     }
 
     BaseControl* GetBaseControl() { return base_control_; }
     AudioAnalysis* GetAudioAnalysis() { return audio_analysis_; }
+    AlarmCore* GetAlarmCore() { return alarm_core_; }
 
     virtual AudioCodec* GetAudioCodec() override {
         static BoxAudioCodec audio_codec(
