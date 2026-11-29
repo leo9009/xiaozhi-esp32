@@ -1,6 +1,10 @@
 #ifndef _BOARD_CONFIG_H_
 #define _BOARD_CONFIG_H_
 
+// Target 1 (robot base control + audio analysis DOA/beat) wires base_control.cc
+// and audio_analysis.cc into this board; see main/CMakeLists.txt ESP_VOCAT
+// PRIV_REQUIRES block for the components these pull in.
+
 #include <driver/gpio.h>
 #include <driver/uart.h>
 #include <driver/spi_master.h>

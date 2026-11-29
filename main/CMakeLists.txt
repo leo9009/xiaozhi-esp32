@@ -1252,6 +1252,18 @@ idf_component_register(SRCS ${SOURCES}
 # Keep project-owned C++ on GNU C++23. ESP-IDF 6 may default to a newer
 # dialect; pin the baseline so main/ does not depend on it.
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
+    # Upstream esp_vocat_base_control includes <driver/uart.h> but only declares
+    # `REQUIRES driver freertos`. On IDF 6.x the legacy `driver` umbrella no
+    # longer propagates esp_driver_uart, so its own source fails to compile
+    # with "driver/uart.h: No such file or directory". Inject the real
+    # dependency on the managed component's target (public, so its consumers
+    # see it too). This fixes every board that pulls the component in, not
+    # just esp-vocat. Guarded by TARGET() so early-expansion (target not yet
+    # defined) is a no-op.
+    if(TARGET espressif2022__esp_vocat_base_control)
+        target_link_libraries(espressif2022__esp_vocat_base_control
+            PUBLIC esp_driver_uart)
+    endif()
     target_compile_options(${COMPONENT_LIB} PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++23>)
     # Bound individual frames in project-owned code; task call chains still need runtime checks.
     target_compile_options(${COMPONENT_LIB} PRIVATE
