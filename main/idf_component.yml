@@ -88,8 +88,22 @@ dependencies:
   espressif2022/image_player: ^1.1.1
   espressif2022/esp_emote_expression: ^1.0.2
   # esp_vocat rotating base + audio analysis (DOA / beat detection).
-  # esp_vocat_base_control is vendored under components/ (upstream pins a
-  # stale `driver` umbrella that drops esp_driver_uart on IDF 6.x); beat_detection stays managed.
+  # esp_vocat_base_control and audio_doa are vendored under components/ and
+  # declared here as PATH dependencies so the component manager loads the local
+  # copies (MINIMAL_BUILD only builds what the manifest/REQUIRES pulls in):
+  #   - esp_vocat_base_control: upstream pins the stale `driver` umbrella, which
+  #     drops esp_driver_uart on IDF 6.x -> its own source can't find
+  #     driver/uart.h. Vendored copy requires esp_driver_uart explicitly.
+  #   - audio_doa: upstream pins esp-sr ~2.2.0, incompatible with the project's
+  #     esp-sr ==2.4.7; it only uses esp_doa_create/destroy/process, unchanged
+  #     in 2.4.7, so the vendored copy drops that stale constraint.
+  # beat_detection stays a managed registry component (no conflict).
+  espressif2022/esp_vocat_base_control:
+    version: 1.0.1
+    path: ../components/esp_vocat_base_control
+  espfriends/audio_doa:
+    version: 1.2.0
+    path: ../components/audio_doa
   espfriends/beat_detection: ^1.0.0
   espressif/iqmath: ^1.11.0
   espressif/esp_mmap_assets: ^1.4.0
