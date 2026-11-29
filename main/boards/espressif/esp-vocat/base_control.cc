@@ -1,3 +1,7 @@
+// BaseControl talks to the robot base over UART via the esp_vocat_base_control
+// component. That component is vendored under components/esp_vocat_base_control
+// (upstream 1.0.1 pins the stale `driver` umbrella, which drops esp_driver_uart
+// on IDF 6.x and breaks the build) -- see its CMakeLists.txt for the fix.
 #include "base_control.h"
 // NOTE: upstream B defines the board class inline in esp_vocat.cc (no
 // esp_vocat.h). BaseControl only uses EspVocat through a pointer, which is
