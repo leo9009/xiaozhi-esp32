@@ -55,6 +55,9 @@
         "HELLO_MY_FRIEND": "你好，我的朋友！",
         "CONNECTION_SUCCESSFUL": "连接成功",
         "FLIGHT_MODE_OFF": "飞行模式已关闭",
-        "FLIGHT_MODE_ON": "飞行模式已开启"
+        "FLIGHT_MODE_ON": "已开启飞行模式",
+        "CALIBRATING_STEP1": "校准中... 步骤1",
+        "CALIBRATING_STEP2": "校准中... 步骤2",
+        "CALIBRATING_STEP3": "校准完成"
     }
 }

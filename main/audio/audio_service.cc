@@ -311,6 +311,14 @@ void AudioService::AudioInputTask() {
             int samples = 160;  // 10ms
             std::vector<int16_t> data;
             if (ReadAudioData(data, 16000, samples)) {
+                // Tap the raw multi-channel input before it reaches the engine.
+                // This is the only point that still carries every microphone
+                // channel (the AFE output is downmixed to mono), so multi-mic
+                // consumers such as direction-of-arrival subscribe here.
+                if (audio_input_tap_) {
+                    audio_input_tap_(data.data(), data.size(),
+                                     codec_->input_channels(), 16000);
+                }
                 audio_engine_->Feed(std::move(data));
                 continue;
             }

@@ -142,6 +142,15 @@ public:
 
     void SetCallbacks(AudioServiceCallbacks& callbacks);
 
+    // Optional tap of the raw multi-channel microphone input, invoked from the
+    // audio input task after a frame is read from the codec and before it is fed
+    // to the audio engine. Unlike the AFE output (which is downmixed to mono),
+    // this still carries every input channel, so direction-of-arrival and other
+    // multi-microphone consumers can subscribe without altering the engine.
+    using AudioInputTapCallback =
+        std::function<void(const int16_t* data, size_t samples, int channels, int sample_rate)>;
+    void SetAudioInputTap(AudioInputTapCallback callback) { audio_input_tap_ = std::move(callback); }
+
     bool PushPacketToDecodeQueue(std::unique_ptr<AudioStreamPacket> packet, bool wait = false);
     std::unique_ptr<AudioStreamPacket> PopPacketFromSendQueue();
     void PlaySound(const std::string_view& sound);
@@ -200,6 +209,7 @@ private:
 
     bool audio_engine_initialized_ = false;
     bool voice_detected_ = false;
+    AudioInputTapCallback audio_input_tap_;
 #if CONFIG_USE_DEVICE_AEC
     bool device_aec_enabled_ = true;
 #else

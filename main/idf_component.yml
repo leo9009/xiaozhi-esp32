@@ -87,6 +87,11 @@ dependencies:
   espressif/esp_io_expander_tca95xx_16bit: ^2.0.2
   espressif2022/image_player: ^1.1.1
   espressif2022/esp_emote_expression: ^1.0.2
+  # esp_vocat rotating base + audio analysis (DOA / beat detection)
+  espressif2022/esp_vocat_base_control: ^1.0.1
+  espfriends/beat_detection: ^1.0.0
+  espfriends/audio_doa: ^1.2.0
+  espressif/iqmath: ^1.11.0
   espressif/esp_mmap_assets: ^1.4.0
   txp666/otto-emoji-gif-component:
     version: ^1.4.0

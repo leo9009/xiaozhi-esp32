@@ -27,6 +27,8 @@
 #include "i2c_bus.h"
 #include "i2c_device.h"
 #include "touch.h"
+#include "base_control.h"
+#include "audio_analysis.h"
 
 #if ESP_VOCAT_ENABLE_CAP_TOUCH_SENSOR
 extern "C" {
@@ -504,6 +506,10 @@ private:
     touch_slider_handle_t touch_slider_handle_ = nullptr;
     touch_button_handle_t touch_button_handle_ = nullptr;
 #endif
+
+    // esp_vocat rotating-base control and audio analysis (DOA / beat detection).
+    BaseControl* base_control_ = nullptr;
+    AudioAnalysis* audio_analysis_ = nullptr;
 
     static void emotion_reset_timer_callback(void* arg) {
         auto* self = static_cast<EspVocat*>(arg);
@@ -1137,6 +1143,8 @@ public:
         delete charge_;
         delete cst816s_;
         delete display_;
+        delete base_control_;
+        delete audio_analysis_;
         // Note: backlight_ (PwmBacklight) and camera_ (EspVideo) are not deleted here
         // because their base classes (Backlight, Camera) don't have virtual destructors.
         // Since EspVocat is a singleton that lives for the device lifetime, this is acceptable.
@@ -1182,7 +1190,23 @@ public:
 #ifdef CONFIG_ESP_VIDEO_ENABLE_USB_UVC_VIDEO_DEVICE
         InitializeCamera();
 #endif  // CONFIG_ESP_VIDEO_ENABLE_USB_UVC_VIDEO_DEVICE
+
+        InitializeBaseAndAudio();
     }
+
+    // Bring up the rotating-base UART control and the audio analysis (DOA / beat
+    // detection) module, then attach the analysis to the AudioService input tap.
+    void InitializeBaseAndAudio() {
+        base_control_ = new BaseControl(this);
+        base_control_->Initialize(UART1_TX, UART1_RX);
+
+        audio_analysis_ = new AudioAnalysis();
+        audio_analysis_->Initialize();
+        audio_analysis_->Attach(Application::GetInstance().GetAudioService());
+    }
+
+    BaseControl* GetBaseControl() { return base_control_; }
+    AudioAnalysis* GetAudioAnalysis() { return audio_analysis_; }
 
     virtual AudioCodec* GetAudioCodec() override {
         static BoxAudioCodec audio_codec(
