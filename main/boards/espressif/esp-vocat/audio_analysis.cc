@@ -2,7 +2,9 @@
 // detection for the robot base. It consumes the vendored audio_doa component
 // (components/audio_doa -- upstream pins a stale esp-sr version) and the
 // managed espfriends/beat_detection component; both are pulled into the build
-// via the esp-vocat PRIV_REQUIRES block in main/CMakeLists.txt.
+// via the esp-vocat PRIV_REQUIRES block in main/CMakeLists.txt. The base
+// control component (components/esp_vocat_base_control) is likewise vendored
+// to fix its stale `driver` REQUIRES on IDF 6.x.
 #include "audio_analysis.h"
 #include "audio_doa_app.h"
 #include "application.h"
