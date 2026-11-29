@@ -1187,6 +1187,18 @@ if(CONFIG_BOARD_TYPE_ESP_SPOT_S3 OR CONFIG_BOARD_TYPE_ESP_SPOT_C5 OR CONFIG_BOAR
         espressif__bmi270_sensor
     )
 endif()
+if(CONFIG_BOARD_TYPE_ESP_VOCAT)
+    # Migrated robot-base + audio-analysis dependencies (target 1).
+    # idf_component.yml downloads these; PRIV_REQUIRES is what makes their
+    # headers visible to main/. audio_doa is vendored under components/audio_doa
+    # (1.2.0 pins esp-sr ~2.2.0, incompatible with the project's ==2.4.7, but
+    # only uses esp_doa_create/destroy/process which are unchanged in 2.4.7).
+    list(APPEND MAIN_PRIV_REQUIRES_EXTRA
+        espressif2022__esp_vocat_base_control
+        espfriends__beat_detection
+        audio_doa
+    )
+endif()
 if(CONFIG_BOARD_TYPE_ESP_VOCAT AND IDF_VERSION_MAJOR LESS 6)
     list(APPEND MAIN_PRIV_REQUIRES_EXTRA
         espressif__touch_slider_sensor
