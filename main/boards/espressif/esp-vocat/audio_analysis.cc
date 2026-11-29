@@ -4,7 +4,8 @@
 // managed espfriends/beat_detection component; both are pulled into the build
 // via the esp-vocat PRIV_REQUIRES block in main/CMakeLists.txt. The base
 // control component (components/esp_vocat_base_control) is likewise vendored
-// to fix its stale `driver` REQUIRES on IDF 6.x.
+// to fix its stale `driver` REQUIRES on IDF 6.x (needs esp_driver_uart +
+// esp_driver_gpio + log explicitly).
 #include "audio_analysis.h"
 #include "audio_doa_app.h"
 #include "application.h"
