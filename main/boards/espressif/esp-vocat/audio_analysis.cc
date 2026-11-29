@@ -80,10 +80,9 @@ void AudioAnalysis::BeatDetectionResultCallback(beat_detection_result_t result, 
 
         Display* display = Board::GetInstance().GetDisplay();
         if (display != nullptr) {
-            emote::EmoteDisplay* emote_display = dynamic_cast<emote::EmoteDisplay*>(display);
-            if (emote_display != nullptr) {
-                emote_display->InsertAnimDialog("beat_swing", 8 * 1000); // 8 seconds animation
-            }
+            // InsertAnimDialog is a virtual on the Display base class, so we call
+            // it polymorphically instead of downcasting (the build uses -fno-rtti).
+            display->InsertAnimDialog("beat_swing", 8 * 1000); // 8 seconds animation
         }
     }
 }
@@ -127,14 +126,17 @@ void AudioAnalysis::SetMode(AudioAnalysisMode mode)
 {
     mode_ = mode;
 
-    // Stop any existing animation dialog when mode changes
+    // Stop any existing animation dialog when mode changes. StopAnimDialog is
+    // specific to EmoteDisplay (not on the Display base class), so downcast with
+    // static_cast -- the build uses -fno-rtti, so dynamic_cast is unavailable.
+    // Guarded by the same macro esp_vocat.cc uses to instantiate EmoteDisplay, so
+    // the downcast is only compiled when the display really is an EmoteDisplay.
+#if CONFIG_USE_EMOTE_MESSAGE_STYLE
     Display* display = Board::GetInstance().GetDisplay();
     if (display != nullptr) {
-        emote::EmoteDisplay* emote_display = dynamic_cast<emote::EmoteDisplay*>(display);
-        if (emote_display != nullptr) {
-            emote_display->StopAnimDialog();
-        }
+        static_cast<emote::EmoteDisplay*>(display)->StopAnimDialog();
     }
+#endif
     ESP_LOGI(TAG, "Audio analysis mode set to: %d", static_cast<int>(mode));
 }
 

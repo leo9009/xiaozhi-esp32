@@ -1197,7 +1197,7 @@ public:
     // Bring up the rotating-base UART control and the audio analysis (DOA / beat
     // detection) module, then attach the analysis to the AudioService input tap.
     void InitializeBaseAndAudio() {
-        base_control_ = new BaseControl(this);
+        base_control_ = new BaseControl();
         base_control_->Initialize(UART1_TX, UART1_RX);
 
         audio_analysis_ = new AudioAnalysis();

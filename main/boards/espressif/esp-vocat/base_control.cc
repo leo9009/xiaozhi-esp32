@@ -4,9 +4,11 @@
 // on IDF 6.x and breaks the build) -- see its CMakeLists.txt for the fix.
 #include "base_control.h"
 // NOTE: upstream B defines the board class inline in esp_vocat.cc (no
-// esp_vocat.h). BaseControl only uses EspVocat through a pointer, which is
-// forward-declared in base_control.h, so no board header is needed here.
+// esp_vocat.h), so EspVocat is an incomplete type here. BaseControl therefore
+// does not hold a board pointer -- it reaches the display through the Board
+// singleton (a complete type, from board.h).
 #include "vocat_base_control.h"
+#include "board.h"
 #include "display/display.h"
 #include "display/emote_display.h"
 #include "config.h"
@@ -24,7 +26,7 @@
 // TODO(target-2): the LVGL wooden-fish click callback belongs to the customer_ui
 // suite and is re-introduced together with ui_bridge in target 2.
 
-BaseControl::BaseControl(EspVocat* board) : board_(board)
+BaseControl::BaseControl()
 {
     vocat_base_online_ = false;
     last_heartbeat_time_ = 0;
@@ -92,12 +94,13 @@ void BaseControl::Initialize(int uart_tx, int uart_rx)
 
 void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
 {
-    Display* display = board_->GetDisplay();
+    // Use the Board singleton rather than board_->GetDisplay(): EspVocat's class
+    // definition is inline in esp_vocat.cc (no header), so calling through the
+    // board pointer would be an incomplete type. The singleton is a complete type.
+    Display* display = Board::GetInstance().GetDisplay();
     if (display == nullptr) {
         return;
     }
-
-    emote::EmoteDisplay* emote_display = dynamic_cast<emote::EmoteDisplay*>(display);
 
     // if (cmd != VOCAT_BASE_CMD_RECV_HEARTBEAT) {
         printf("Handle: cmd=%02X, ", cmd);
@@ -146,11 +149,11 @@ void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
                 break;
             case VOCAT_BASE_CMD_RECV_SWITCH_FISH_ATTACHED:
                 ESP_LOGI(TAG, "Fish attached");
-                emote_display->InsertAnimDialog("eat", 3500);
+                display->InsertAnimDialog("eat", 3500);
                 break;
             case VOCAT_BASE_CMD_RECV_SWITCH_PAIR_DETECT:
                 ESP_LOGI(TAG, "Pair detect");
-                emote_display->SetEmotion("happy");
+                display->SetEmotion("happy");
                 vocat_base_control_set_action(VOCAT_BASE_CMD_SET_ACTION_LOOK_AROUND);
                 break;
             default:
@@ -189,7 +192,7 @@ void BaseControl::HandleCommand(uint8_t cmd, uint8_t *data, int data_len)
 
             if (was_offline) {
                 ESP_LOGI(TAG, "Echo base connected (reinserted)");
-                emote_display->InsertAnimDialog("insert", 3000);
+                display->InsertAnimDialog("insert", 3000);
             }
             break;
         }

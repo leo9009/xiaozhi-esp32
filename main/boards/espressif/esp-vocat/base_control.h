@@ -6,12 +6,11 @@
 #include <freertos/semphr.h>
 #include <cstdint>
 
-class EspVocat;
 class Display;
 
 class BaseControl {
 public:
-    BaseControl(EspVocat* board);
+    BaseControl();
     ~BaseControl();
 
     // uart_tx/uart_rx are resolved at runtime by the board from the detected PCB
@@ -28,7 +27,6 @@ public:
     bool WaitForCalibrationComplete(int timeout_ms = 30000);
 
 private:
-    EspVocat* board_;
     bool vocat_base_online_;
     int64_t last_heartbeat_time_;
     esp_timer_handle_t heartbeat_check_timer_;
